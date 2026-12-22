@@ -13,4 +13,17 @@ void main() {
     expect(find.text(myProfile.level), findsOneWidget);
     expect(find.text(myProfile.initials), findsOneWidget);
   });
+
+  testWidgets('shows bio and contact details', (tester) async {
+    await tester.pumpWidget(const ProfileCardApp());
+
+    await tester.scrollUntilVisible(find.text(myProfile.bio), 200);
+
+    expect(find.text('About me'), findsOneWidget);
+    expect(find.text(myProfile.bio), findsOneWidget);
+    expect(find.text('Contact'), findsOneWidget);
+    expect(find.text(myProfile.email), findsOneWidget);
+    expect(find.text(myProfile.phone), findsOneWidget);
+    expect(find.text('@${myProfile.githubHandle}'), findsOneWidget);
+  });
 }
