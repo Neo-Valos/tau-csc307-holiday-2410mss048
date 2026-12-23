@@ -48,4 +48,22 @@ void main() {
 
     expect(app().themeMode, ThemeMode.light);
   });
+
+  testWidgets('fits a narrow phone screen without overflow', (tester) async {
+    tester.view.physicalSize = const Size(320, 640);
+    tester.view.devicePixelRatio = 1.0;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+
+    await tester.pumpWidget(const ProfileCardApp());
+    expect(tester.takeException(), isNull);
+
+    await tester.tap(find.byKey(const Key('themeToggle')));
+    await tester.pumpAndSettle();
+    expect(tester.takeException(), isNull);
+
+    await tester.scrollUntilVisible(find.text('GitHub'), 250);
+    expect(find.text('@${myProfile.githubHandle}'), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
 }

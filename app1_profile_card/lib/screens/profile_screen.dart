@@ -38,90 +38,146 @@ class ProfileScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final colors = Theme.of(context).colorScheme;
     final theme = Theme.of(context);
+    final colors = theme.colorScheme;
     final isDark = theme.brightness == Brightness.dark;
     final githubValue = '@${myProfile.githubHandle}';
 
+    final aboutCard = SectionCard(
+      title: 'About me',
+      icon: Icons.auto_stories_outlined,
+      child: Text(
+        myProfile.bio,
+        style: theme.textTheme.bodyLarge?.copyWith(
+          height: 1.65,
+          color: colors.onSurface.withValues(alpha: 0.82),
+        ),
+      ),
+    );
+
+    final contactCard = SectionCard(
+      title: 'Contact',
+      icon: Icons.alternate_email_rounded,
+      trailing: Text(
+        'Tap to copy',
+        style: theme.textTheme.labelSmall?.copyWith(
+          color: colors.onSurface.withValues(alpha: 0.48),
+          fontWeight: FontWeight.w600,
+        ),
+      ),
+      child: Column(
+        children: [
+          ContactTile(
+            label: 'Email',
+            value: myProfile.email,
+            icon: Icons.mail_outline_rounded,
+            accent: colors.primary,
+            onTap: () => _copyToClipboard(
+              context,
+              label: 'Email',
+              value: myProfile.email,
+            ),
+          ),
+          Divider(height: 1, color: colors.outlineVariant),
+          ContactTile(
+            label: 'Phone',
+            value: myProfile.phone,
+            icon: Icons.call_outlined,
+            accent: colors.secondary,
+            onTap: () => _copyToClipboard(
+              context,
+              label: 'Phone number',
+              value: myProfile.phone,
+            ),
+          ),
+          Divider(height: 1, color: colors.outlineVariant),
+          ContactTile(
+            label: 'GitHub',
+            value: githubValue,
+            icon: Icons.code_rounded,
+            accent: isDark ? const Color(0xFF9CC4FF) : const Color(0xFF33618F),
+            onTap: () => _copyToClipboard(
+              context,
+              label: 'GitHub handle',
+              value: githubValue,
+            ),
+          ),
+        ],
+      ),
+    );
+
     return Scaffold(
-      body: SafeArea(
-        child: SingleChildScrollView(
-          padding: const EdgeInsets.fromLTRB(20, 18, 20, 32),
-          child: Center(
-            child: ConstrainedBox(
-              constraints: const BoxConstraints(maxWidth: 720),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  _TopBar(isDarkMode: isDarkMode, onToggleTheme: onToggleTheme),
-                  const SizedBox(height: 22),
-                  const StudentIdCard(student: myProfile),
-                  const SizedBox(height: 18),
-                  SectionCard(
-                    title: 'About me',
-                    icon: Icons.auto_stories_outlined,
-                    child: Text(
-                      myProfile.bio,
-                      style: theme.textTheme.bodyLarge?.copyWith(
-                        height: 1.65,
-                        color: colors.onSurface.withValues(alpha: 0.82),
+      body: Container(
+        decoration: BoxDecoration(
+          gradient: LinearGradient(
+            begin: Alignment.topCenter,
+            end: Alignment.bottomCenter,
+            colors: [
+              Color.alphaBlend(
+                colors.primary.withValues(alpha: isDark ? 0.10 : 0.055),
+                theme.scaffoldBackgroundColor,
+              ),
+              theme.scaffoldBackgroundColor,
+            ],
+            stops: const [0.0, 0.42],
+          ),
+        ),
+        child: SafeArea(
+          child: SingleChildScrollView(
+            padding: const EdgeInsets.fromLTRB(20, 18, 20, 30),
+            child: Center(
+              child: ConstrainedBox(
+                constraints: const BoxConstraints(maxWidth: 840),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    _TopBar(
+                      isDarkMode: isDarkMode,
+                      onToggleTheme: onToggleTheme,
+                    ),
+                    const SizedBox(height: 22),
+                    const StudentIdCard(student: myProfile),
+                    const SizedBox(height: 18),
+                    LayoutBuilder(
+                      builder: (context, constraints) {
+                        // On tablets and wide phones the two cards sit side by
+                        // side; on a normal phone they stack.
+                        final isWide = constraints.maxWidth >= 700;
+
+                        if (isWide) {
+                          return Row(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Expanded(flex: 5, child: aboutCard),
+                              const SizedBox(width: 18),
+                              Expanded(flex: 6, child: contactCard),
+                            ],
+                          );
+                        }
+
+                        return Column(
+                          crossAxisAlignment: CrossAxisAlignment.stretch,
+                          children: [
+                            aboutCard,
+                            const SizedBox(height: 16),
+                            contactCard,
+                          ],
+                        );
+                      },
+                    ),
+                    const SizedBox(height: 22),
+                    Center(
+                      child: Text(
+                        'CSC 307  •  Holiday Practical',
+                        style: theme.textTheme.labelSmall?.copyWith(
+                          color: colors.onSurface.withValues(alpha: 0.42),
+                          fontWeight: FontWeight.w600,
+                          letterSpacing: 0.6,
+                        ),
                       ),
                     ),
-                  ),
-                  const SizedBox(height: 16),
-                  SectionCard(
-                    title: 'Contact',
-                    icon: Icons.alternate_email_rounded,
-                    trailing: Text(
-                      'Tap to copy',
-                      style: theme.textTheme.labelSmall?.copyWith(
-                        color: colors.onSurface.withValues(alpha: 0.48),
-                        fontWeight: FontWeight.w600,
-                      ),
-                    ),
-                    child: Column(
-                      children: [
-                        ContactTile(
-                          label: 'Email',
-                          value: myProfile.email,
-                          icon: Icons.mail_outline_rounded,
-                          accent: colors.primary,
-                          onTap: () => _copyToClipboard(
-                            context,
-                            label: 'Email',
-                            value: myProfile.email,
-                          ),
-                        ),
-                        Divider(height: 1, color: colors.outlineVariant),
-                        ContactTile(
-                          label: 'Phone',
-                          value: myProfile.phone,
-                          icon: Icons.call_outlined,
-                          accent: colors.secondary,
-                          onTap: () => _copyToClipboard(
-                            context,
-                            label: 'Phone number',
-                            value: myProfile.phone,
-                          ),
-                        ),
-                        Divider(height: 1, color: colors.outlineVariant),
-                        ContactTile(
-                          label: 'GitHub',
-                          value: githubValue,
-                          icon: Icons.code_rounded,
-                          accent: isDark
-                              ? const Color(0xFF9CC4FF)
-                              : const Color(0xFF33618F),
-                          onTap: () => _copyToClipboard(
-                            context,
-                            label: 'GitHub handle',
-                            value: githubValue,
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
-                ],
+                  ],
+                ),
               ),
             ),
           ),

@@ -47,49 +47,50 @@ class StudentIdCard extends StatelessWidget {
             left: -36,
             child: _SoftCircle(size: 150, opacity: 0.07),
           ),
+          Positioned(
+            top: 26,
+            right: 24,
+            child: Container(
+              width: 46,
+              height: 46,
+              decoration: BoxDecoration(
+                shape: BoxShape.circle,
+                border: Border.all(
+                  color: Colors.white.withValues(alpha: 0.16),
+                  width: 1.5,
+                ),
+              ),
+            ),
+          ),
           Padding(
             padding: const EdgeInsets.fromLTRB(22, 26, 22, 24),
-            child: Column(
-              children: [
-                _Avatar(initials: student.initials),
-                const SizedBox(height: 18),
-                Text(
-                  'STUDENT IDENTITY',
-                  style: TextStyle(
-                    color: Colors.white.withValues(alpha: 0.72),
-                    fontSize: 11,
-                    fontWeight: FontWeight.w700,
-                    letterSpacing: 2.1,
-                  ),
-                ),
-                const SizedBox(height: 8),
-                Text(
-                  student.fullName,
-                  textAlign: TextAlign.center,
-                  style: const TextStyle(
-                    color: Colors.white,
-                    fontSize: 26,
-                    fontWeight: FontWeight.w800,
-                    height: 1.15,
-                    letterSpacing: -0.4,
-                  ),
-                ),
-                const SizedBox(height: 12),
-                _MatricPill(matricNumber: student.matricNumber),
-                const SizedBox(height: 18),
-                Wrap(
-                  alignment: WrapAlignment.center,
-                  spacing: 8,
-                  runSpacing: 8,
+            child: LayoutBuilder(
+              builder: (context, constraints) {
+                final isWide = constraints.maxWidth >= 520;
+
+                if (isWide) {
+                  return Row(
+                    children: [
+                      _Avatar(initials: student.initials, size: 112),
+                      const SizedBox(width: 26),
+                      Expanded(
+                        child: _IdentityDetails(
+                          student: student,
+                          alignStart: true,
+                        ),
+                      ),
+                    ],
+                  );
+                }
+
+                return Column(
                   children: [
-                    _GlassChip(
-                      icon: Icons.apartment_rounded,
-                      label: student.department,
-                    ),
-                    _LevelBadge(level: student.level),
+                    _Avatar(initials: student.initials, size: 96),
+                    const SizedBox(height: 18),
+                    _IdentityDetails(student: student, alignStart: false),
                   ],
-                ),
-              ],
+                );
+              },
             ),
           ),
         ],
@@ -98,18 +99,77 @@ class StudentIdCard extends StatelessWidget {
   }
 }
 
+class _IdentityDetails extends StatelessWidget {
+  const _IdentityDetails({required this.student, required this.alignStart});
+
+  final StudentProfile student;
+  final bool alignStart;
+
+  @override
+  Widget build(BuildContext context) {
+    return Column(
+      crossAxisAlignment: alignStart
+          ? CrossAxisAlignment.start
+          : CrossAxisAlignment.center,
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        Text(
+          'STUDENT IDENTITY',
+          textAlign: alignStart ? TextAlign.start : TextAlign.center,
+          style: TextStyle(
+            color: Colors.white.withValues(alpha: 0.72),
+            fontSize: 11,
+            fontWeight: FontWeight.w700,
+            letterSpacing: 2.1,
+          ),
+        ),
+        const SizedBox(height: 8),
+        Text(
+          student.fullName,
+          textAlign: alignStart ? TextAlign.start : TextAlign.center,
+          maxLines: 2,
+          overflow: TextOverflow.ellipsis,
+          style: const TextStyle(
+            color: Colors.white,
+            fontSize: 26,
+            fontWeight: FontWeight.w800,
+            height: 1.15,
+            letterSpacing: -0.4,
+          ),
+        ),
+        const SizedBox(height: 12),
+        _MatricPill(matricNumber: student.matricNumber),
+        const SizedBox(height: 18),
+        Wrap(
+          alignment: alignStart ? WrapAlignment.start : WrapAlignment.center,
+          spacing: 8,
+          runSpacing: 8,
+          children: [
+            _GlassChip(
+              icon: Icons.apartment_rounded,
+              label: student.department,
+            ),
+            _LevelBadge(level: student.level),
+          ],
+        ),
+      ],
+    );
+  }
+}
+
 class _Avatar extends StatelessWidget {
-  const _Avatar({required this.initials});
+  const _Avatar({required this.initials, required this.size});
 
   final String initials;
+  final double size;
 
   @override
   Widget build(BuildContext context) {
     return Semantics(
       label: 'Profile avatar',
       child: SizedBox(
-        width: 96,
-        height: 96,
+        width: size,
+        height: size,
         child: Stack(
           alignment: Alignment.center,
           children: [
@@ -124,8 +184,8 @@ class _Avatar extends StatelessWidget {
               ),
             ),
             Container(
-              width: 86,
-              height: 86,
+              width: size - 10,
+              height: size - 10,
               alignment: Alignment.center,
               decoration: BoxDecoration(
                 shape: BoxShape.circle,
@@ -137,9 +197,9 @@ class _Avatar extends StatelessWidget {
               ),
               child: Text(
                 initials,
-                style: const TextStyle(
+                style: TextStyle(
                   color: Colors.white,
-                  fontSize: 30,
+                  fontSize: size * 0.31,
                   fontWeight: FontWeight.w800,
                   letterSpacing: 1.4,
                 ),
