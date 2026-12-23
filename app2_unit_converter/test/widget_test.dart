@@ -27,4 +27,22 @@ void main() {
     expect(find.text('Enter a value to convert'), findsOneWidget);
     expect(find.text('Waiting for a number'), findsOneWidget);
   });
+
+  testWidgets('length and weight categories convert correctly', (tester) async {
+    await tester.pumpWidget(const UnitConverterApp());
+
+    await tester.tap(find.text('Length'));
+    await tester.pumpAndSettle();
+    await tester.enterText(find.byKey(const Key('converterInput')), '1');
+    await tester.tap(find.byKey(const Key('convertButton')));
+    await tester.pumpAndSettle();
+    expect(find.text('1 m  →  3.28084 ft'), findsOneWidget);
+
+    await tester.tap(find.text('Weight'));
+    await tester.pumpAndSettle();
+    await tester.enterText(find.byKey(const Key('converterInput')), '10');
+    await tester.tap(find.byKey(const Key('convertButton')));
+    await tester.pumpAndSettle();
+    expect(find.text('10 kg  →  22.046226 lb'), findsOneWidget);
+  });
 }

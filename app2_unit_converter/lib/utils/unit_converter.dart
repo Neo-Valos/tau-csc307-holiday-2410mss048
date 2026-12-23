@@ -1,7 +1,9 @@
 /// Categories the converter knows about. Adding a category here (plus its
 /// unit list below) is all the UI needs to show it as a new option.
 enum UnitCategory {
-  temperature('Temperature');
+  temperature('Temperature'),
+  length('Length'),
+  weight('Weight');
 
   const UnitCategory(this.label);
 
@@ -9,6 +11,8 @@ enum UnitCategory {
 
   List<ConversionUnit> get units => switch (this) {
     UnitCategory.temperature => _temperatureUnits,
+    UnitCategory.length => _lengthUnits,
+    UnitCategory.weight => _weightUnits,
   };
 }
 
@@ -70,6 +74,94 @@ final List<ConversionUnit> _temperatureUnits = [
     symbol: 'K',
     toBase: _kelvinToCelsius,
     fromBase: _celsiusToKelvin,
+  ),
+];
+
+double _centimeterToMeter(double cm) => cm / 100;
+
+double _meterToCentimeter(double m) => m * 100;
+
+double _kilometerToMeter(double km) => km * 1000;
+
+double _meterToKilometer(double m) => m / 1000;
+
+double _footToMeter(double ft) => ft * 0.3048;
+
+double _meterToFoot(double m) => m / 0.3048;
+
+double _inchToMeter(double inch) => inch * 0.0254;
+
+double _meterToInch(double m) => m / 0.0254;
+
+final List<ConversionUnit> _lengthUnits = [
+  ConversionUnit(
+    name: 'Meter',
+    symbol: 'm',
+    toBase: _sameValue,
+    fromBase: _sameValue,
+  ),
+  ConversionUnit(
+    name: 'Foot',
+    symbol: 'ft',
+    toBase: _footToMeter,
+    fromBase: _meterToFoot,
+  ),
+  ConversionUnit(
+    name: 'Centimeter',
+    symbol: 'cm',
+    toBase: _centimeterToMeter,
+    fromBase: _meterToCentimeter,
+  ),
+  ConversionUnit(
+    name: 'Kilometer',
+    symbol: 'km',
+    toBase: _kilometerToMeter,
+    fromBase: _meterToKilometer,
+  ),
+  ConversionUnit(
+    name: 'Inch',
+    symbol: 'in',
+    toBase: _inchToMeter,
+    fromBase: _meterToInch,
+  ),
+];
+
+double _gramToKilogram(double g) => g / 1000;
+
+double _kilogramToGram(double kg) => kg * 1000;
+
+double _poundToKilogram(double lb) => lb * 0.45359237;
+
+double _kilogramToPound(double kg) => kg / 0.45359237;
+
+double _ounceToKilogram(double oz) => oz * 0.028349523125;
+
+double _kilogramToOunce(double kg) => kg / 0.028349523125;
+
+final List<ConversionUnit> _weightUnits = [
+  ConversionUnit(
+    name: 'Kilogram',
+    symbol: 'kg',
+    toBase: _sameValue,
+    fromBase: _sameValue,
+  ),
+  ConversionUnit(
+    name: 'Pound',
+    symbol: 'lb',
+    toBase: _poundToKilogram,
+    fromBase: _kilogramToPound,
+  ),
+  ConversionUnit(
+    name: 'Gram',
+    symbol: 'g',
+    toBase: _gramToKilogram,
+    fromBase: _kilogramToGram,
+  ),
+  ConversionUnit(
+    name: 'Ounce',
+    symbol: 'oz',
+    toBase: _ounceToKilogram,
+    fromBase: _kilogramToOunce,
   ),
 ];
 
