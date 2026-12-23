@@ -1,4 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
 
 import 'package:app1_profile_card/data/student_profile.dart';
 import 'package:app1_profile_card/main.dart';
@@ -25,5 +26,26 @@ void main() {
     expect(find.text(myProfile.email), findsOneWidget);
     expect(find.text(myProfile.phone), findsOneWidget);
     expect(find.text('@${myProfile.githubHandle}'), findsOneWidget);
+  });
+
+  testWidgets('theme switch toggles between light and dark mode', (
+    tester,
+  ) async {
+    await tester.pumpWidget(const ProfileCardApp());
+
+    MaterialApp app() => tester.widget<MaterialApp>(find.byType(MaterialApp));
+
+    expect(app().themeMode, ThemeMode.light);
+
+    await tester.tap(find.byKey(const Key('themeToggle')));
+    await tester.pumpAndSettle();
+
+    expect(app().themeMode, ThemeMode.dark);
+    expect(tester.widget<Switch>(find.byType(Switch)).value, isTrue);
+
+    await tester.tap(find.byKey(const Key('themeToggle')));
+    await tester.pumpAndSettle();
+
+    expect(app().themeMode, ThemeMode.light);
   });
 }
