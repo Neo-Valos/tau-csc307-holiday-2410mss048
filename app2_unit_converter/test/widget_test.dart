@@ -65,9 +65,7 @@ void main() {
     expect(find.text('1 added'), findsOneWidget);
   });
 
-  testWidgets('CGPA form rejects missing or negative credit units', (
-    tester,
-  ) async {
+  testWidgets('CGPA form rejects invalid credit units', (tester) async {
     await tester.pumpWidget(const UnitConverterApp());
 
     await tester.tap(find.text('CGPA'));
@@ -80,8 +78,39 @@ void main() {
     await tester.enterText(find.byKey(const Key('creditsInput')), '-3');
     await tester.tap(find.byKey(const Key('addCourseButton')));
     await tester.pumpAndSettle();
-    expect(find.text('Credit units must be positive'), findsOneWidget);
+    expect(find.text('Credit units must be greater than 0'), findsOneWidget);
+
+    // A decimal like 0.5 must not be silently turned into "05" (5 units).
+    await tester.enterText(find.byKey(const Key('creditsInput')), '0.5');
+    await tester.tap(find.byKey(const Key('addCourseButton')));
+    await tester.pumpAndSettle();
+    expect(find.text('Use a whole number'), findsOneWidget);
+
+    await tester.enterText(find.byKey(const Key('creditsInput')), '13');
+    await tester.tap(find.byKey(const Key('addCourseButton')));
+    await tester.pumpAndSettle();
+    expect(find.text('Max 12 units per course'), findsOneWidget);
     expect(find.text('0 added'), findsOneWidget);
+  });
+
+  testWidgets('converter rejects negative length and below absolute zero', (
+    tester,
+  ) async {
+    await tester.pumpWidget(const UnitConverterApp());
+
+    await tester.enterText(find.byKey(const Key('converterInput')), '-300');
+    await tester.tap(find.byKey(const Key('convertButton')));
+    await tester.pumpAndSettle();
+    expect(find.text('That is below absolute zero'), findsOneWidget);
+    expect(find.text('Waiting for a number'), findsOneWidget);
+
+    await tester.tap(find.text('Length'));
+    await tester.pumpAndSettle();
+    await tester.enterText(find.byKey(const Key('converterInput')), '-5');
+    await tester.tap(find.byKey(const Key('convertButton')));
+    await tester.pumpAndSettle();
+    expect(find.text('Length cannot be negative'), findsOneWidget);
+    expect(find.text('Waiting for a number'), findsOneWidget);
   });
 
   testWidgets('CGPA recalculates when courses are added and removed', (

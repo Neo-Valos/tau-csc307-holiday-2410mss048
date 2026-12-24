@@ -39,7 +39,8 @@ class _CgpaTabState extends State<CgpaTab> with AutomaticKeepAliveClientMixin {
 
     final units = int.tryParse(text);
     if (units == null) return 'Use a whole number';
-    if (units <= 0) return 'Credit units must be positive';
+    if (units <= 0) return 'Credit units must be greater than 0';
+    if (units > 12) return 'Max 12 units per course';
 
     return null;
   }
@@ -158,6 +159,7 @@ class _CgpaTabState extends State<CgpaTab> with AutomaticKeepAliveClientMixin {
                         controller: _titleController,
                         textCapitalization: TextCapitalization.words,
                         textInputAction: TextInputAction.next,
+                        inputFormatters: [LengthLimitingTextInputFormatter(60)],
                         style: const TextStyle(
                           fontSize: 15,
                           fontWeight: FontWeight.w600,
@@ -182,9 +184,12 @@ class _CgpaTabState extends State<CgpaTab> with AutomaticKeepAliveClientMixin {
                                     signed: true,
                                   ),
                               textInputAction: TextInputAction.done,
+                              // Keep minus signs and dots in the field so the
+                              // validator can reject them with a clear message
+                              // instead of silently turning "-3" into "3".
                               inputFormatters: [
                                 FilteringTextInputFormatter.allow(
-                                  RegExp(r'[0-9-]'),
+                                  RegExp(r'[0-9.\-]'),
                                 ),
                               ],
                               autovalidateMode:
