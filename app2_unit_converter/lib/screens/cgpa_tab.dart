@@ -192,8 +192,9 @@ class _CgpaTabState extends State<CgpaTab> with AutomaticKeepAliveClientMixin {
                                   RegExp(r'[0-9.\-]'),
                                 ),
                               ],
-                              autovalidateMode:
-                                  AutovalidateMode.onUserInteraction,
+                              // Validate on submit only: clearing the field
+                              // after a successful add would otherwise trigger
+                              // "Enter credit units" straight away.
                               validator: _validateCredits,
                               onFieldSubmitted: (_) => _addCourse(),
                               style: const TextStyle(

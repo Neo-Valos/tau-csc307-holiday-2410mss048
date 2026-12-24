@@ -63,6 +63,9 @@ void main() {
     expect(find.text('CSC 307'), findsOneWidget);
     expect(find.text('3 units  •  15.0 quality points'), findsOneWidget);
     expect(find.text('1 added'), findsOneWidget);
+    // The form should be clean after a successful add, not showing an error
+    // on the freshly cleared credit field.
+    expect(find.text('Enter credit units'), findsNothing);
   });
 
   testWidgets('CGPA form rejects invalid credit units', (tester) async {
