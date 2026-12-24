@@ -45,4 +45,42 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('10 kg  →  22.046226 lb'), findsOneWidget);
   });
+
+  testWidgets('a course can be added to the CGPA list', (tester) async {
+    await tester.pumpWidget(const UnitConverterApp());
+
+    await tester.tap(find.text('CGPA'));
+    await tester.pumpAndSettle();
+
+    await tester.enterText(
+      find.byKey(const Key('courseTitleInput')),
+      'CSC 307',
+    );
+    await tester.enterText(find.byKey(const Key('creditsInput')), '3');
+    await tester.tap(find.byKey(const Key('addCourseButton')));
+    await tester.pumpAndSettle();
+
+    expect(find.text('CSC 307'), findsOneWidget);
+    expect(find.text('3 units  •  15.0 quality points'), findsOneWidget);
+    expect(find.text('1 added'), findsOneWidget);
+  });
+
+  testWidgets('CGPA form rejects missing or negative credit units', (
+    tester,
+  ) async {
+    await tester.pumpWidget(const UnitConverterApp());
+
+    await tester.tap(find.text('CGPA'));
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.byKey(const Key('addCourseButton')));
+    await tester.pumpAndSettle();
+    expect(find.text('Enter credit units'), findsOneWidget);
+
+    await tester.enterText(find.byKey(const Key('creditsInput')), '-3');
+    await tester.tap(find.byKey(const Key('addCourseButton')));
+    await tester.pumpAndSettle();
+    expect(find.text('Credit units must be positive'), findsOneWidget);
+    expect(find.text('0 added'), findsOneWidget);
+  });
 }
