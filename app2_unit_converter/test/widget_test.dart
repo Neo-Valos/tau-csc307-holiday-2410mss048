@@ -83,4 +83,45 @@ void main() {
     expect(find.text('Credit units must be positive'), findsOneWidget);
     expect(find.text('0 added'), findsOneWidget);
   });
+
+  testWidgets('CGPA recalculates when courses are added and removed', (
+    tester,
+  ) async {
+    await tester.pumpWidget(const UnitConverterApp());
+
+    await tester.tap(find.text('CGPA'));
+    await tester.pumpAndSettle();
+
+    // First course: 3 units, grade A -> quality points 15.
+    await tester.enterText(
+      find.byKey(const Key('courseTitleInput')),
+      'CSC 301',
+    );
+    await tester.enterText(find.byKey(const Key('creditsInput')), '3');
+    await tester.tap(find.byKey(const Key('addCourseButton')));
+    await tester.pumpAndSettle();
+    expect(find.text('5.00'), findsOneWidget);
+
+    // Second course: 3 units, grade C -> (15 + 9) / 6 = 4.00.
+    await tester.enterText(
+      find.byKey(const Key('courseTitleInput')),
+      'CSC 302',
+    );
+    await tester.enterText(find.byKey(const Key('creditsInput')), '3');
+    await tester.tap(find.byKey(const Key('gradeDropdown')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('C  ·  3.0').last);
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const Key('addCourseButton')));
+    await tester.pumpAndSettle();
+    expect(find.text('4.00'), findsOneWidget);
+
+    // Removing the A course leaves 3 units at C -> 3.00.
+    await tester.ensureVisible(find.byTooltip('Remove CSC 301'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byTooltip('Remove CSC 301'));
+    await tester.pumpAndSettle();
+    expect(find.text('3.00'), findsOneWidget);
+    expect(find.text('CSC 301'), findsNothing);
+  });
 }

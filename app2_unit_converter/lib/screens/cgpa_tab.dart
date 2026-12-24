@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../models/course.dart';
 import '../theme/app_theme.dart';
+import '../utils/cgpa.dart';
 import '../widgets/course_tile.dart';
 import '../widgets/panel.dart';
 
@@ -73,6 +74,20 @@ class _CgpaTabState extends State<CgpaTab> with AutomaticKeepAliveClientMixin {
     );
   }
 
+  void _removeCourse(int index) {
+    final removed = _courses[index];
+    setState(() => _courses.removeAt(index));
+
+    final messenger = ScaffoldMessenger.of(context);
+    messenger.hideCurrentSnackBar();
+    messenger.showSnackBar(
+      SnackBar(
+        content: Text('${removed.title} removed'),
+        duration: const Duration(seconds: 2),
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     super.build(context);
@@ -87,6 +102,8 @@ class _CgpaTabState extends State<CgpaTab> with AutomaticKeepAliveClientMixin {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
+              _GpaSummaryCard(courses: _courses),
+              const SizedBox(height: 16),
               Panel(
                 child: Form(
                   key: _formKey,
@@ -260,7 +277,10 @@ class _CgpaTabState extends State<CgpaTab> with AutomaticKeepAliveClientMixin {
                     else
                       for (var index = 0; index < _courses.length; index++) ...[
                         if (index > 0) Divider(height: 1),
-                        CourseTile(course: _courses[index]),
+                        CourseTile(
+                          course: _courses[index],
+                          onRemove: () => _removeCourse(index),
+                        ),
                       ],
                   ],
                 ),
@@ -268,6 +288,164 @@ class _CgpaTabState extends State<CgpaTab> with AutomaticKeepAliveClientMixin {
             ],
           ),
         ),
+      ),
+    );
+  }
+}
+
+class _GpaSummaryCard extends StatelessWidget {
+  const _GpaSummaryCard({required this.courses});
+
+  final List<Course> courses;
+
+  @override
+  Widget build(BuildContext context) {
+    final hasCourses = courses.isNotEmpty;
+    final gpa = calculateGpa(courses);
+    final units = totalCreditUnits(courses);
+    final points = totalQualityPoints(courses);
+    final courseCount = courses.length;
+
+    final summary = hasCourses
+        ? '$courseCount ${courseCount == 1 ? 'course' : 'courses'}  •  '
+              '$units total units  •  ${points.toStringAsFixed(1)} quality points'
+        : 'Add a course below and your CGPA will update right here.';
+
+    return Container(
+      clipBehavior: Clip.antiAlias,
+      decoration: BoxDecoration(
+        gradient: const LinearGradient(
+          begin: Alignment.topLeft,
+          end: Alignment.bottomRight,
+          colors: [Color(0xFF16264C), Color(0xFF24417A), Color(0xFF355CA6)],
+        ),
+        borderRadius: BorderRadius.circular(26),
+        boxShadow: [
+          BoxShadow(
+            color: const Color(0xFF1D3567).withValues(alpha: 0.26),
+            blurRadius: 26,
+            offset: const Offset(0, 12),
+          ),
+        ],
+      ),
+      child: Stack(
+        children: [
+          Positioned(
+            top: -46,
+            right: -32,
+            child: Container(
+              width: 160,
+              height: 160,
+              decoration: BoxDecoration(
+                shape: BoxShape.circle,
+                color: Colors.white.withValues(alpha: 0.07),
+              ),
+            ),
+          ),
+          Positioned(
+            bottom: -58,
+            left: -34,
+            child: Container(
+              width: 140,
+              height: 140,
+              decoration: BoxDecoration(
+                shape: BoxShape.circle,
+                color: Colors.white.withValues(alpha: 0.05),
+              ),
+            ),
+          ),
+          Padding(
+            padding: const EdgeInsets.fromLTRB(22, 20, 22, 22),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Row(
+                  children: [
+                    const Icon(
+                      Icons.auto_graph_rounded,
+                      color: Color(0xFFFFB27A),
+                      size: 17,
+                    ),
+                    const SizedBox(width: 8),
+                    Expanded(
+                      child: Text(
+                        'CUMULATIVE GPA',
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: TextStyle(
+                          color: Colors.white.withValues(alpha: 0.74),
+                          fontSize: 10.5,
+                          fontWeight: FontWeight.w800,
+                          letterSpacing: 1.6,
+                        ),
+                      ),
+                    ),
+                    Container(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 9,
+                        vertical: 4,
+                      ),
+                      decoration: BoxDecoration(
+                        color: Colors.white.withValues(alpha: 0.12),
+                        borderRadius: BorderRadius.circular(999),
+                        border: Border.all(
+                          color: Colors.white.withValues(alpha: 0.16),
+                        ),
+                      ),
+                      child: const Text(
+                        '5.0 SCALE',
+                        style: TextStyle(
+                          color: Colors.white,
+                          fontSize: 10,
+                          fontWeight: FontWeight.w800,
+                          letterSpacing: 0.8,
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+                const SizedBox(height: 12),
+                Row(
+                  crossAxisAlignment: CrossAxisAlignment.end,
+                  children: [
+                    Text(
+                      hasCourses ? gpa.toStringAsFixed(2) : '—',
+                      key: const Key('cgpaValue'),
+                      style: const TextStyle(
+                        color: Colors.white,
+                        fontSize: 46,
+                        fontWeight: FontWeight.w800,
+                        height: 1.0,
+                        letterSpacing: -1.2,
+                      ),
+                    ),
+                    Padding(
+                      padding: const EdgeInsets.only(left: 7, bottom: 6),
+                      child: Text(
+                        '/ 5.00',
+                        style: TextStyle(
+                          color: Colors.white.withValues(alpha: 0.62),
+                          fontSize: 14,
+                          fontWeight: FontWeight.w700,
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+                const SizedBox(height: 8),
+                Text(
+                  summary,
+                  style: TextStyle(
+                    color: Colors.white.withValues(alpha: 0.74),
+                    fontSize: 12.5,
+                    fontWeight: FontWeight.w500,
+                    height: 1.4,
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ],
       ),
     );
   }
