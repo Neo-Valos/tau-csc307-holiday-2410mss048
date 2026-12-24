@@ -164,6 +164,31 @@ void main() {
     expect(find.text('CSC 301'), findsNothing);
   });
 
+  testWidgets('CGPA list survives switching between tabs', (tester) async {
+    await tester.pumpWidget(const UnitConverterApp());
+
+    await tester.tap(find.text('CGPA'));
+    await tester.pumpAndSettle();
+
+    await tester.enterText(
+      find.byKey(const Key('courseTitleInput')),
+      'CSC 307',
+    );
+    await tester.enterText(find.byKey(const Key('creditsInput')), '3');
+    await tester.tap(find.byKey(const Key('addCourseButton')));
+    await tester.pumpAndSettle();
+    expect(find.text('CSC 307'), findsOneWidget);
+
+    await tester.tap(find.text('Converter'));
+    await tester.pumpAndSettle();
+    expect(find.text('Convert anything'), findsOneWidget);
+
+    await tester.tap(find.text('CGPA'));
+    await tester.pumpAndSettle();
+    expect(find.text('CSC 307'), findsOneWidget);
+    expect(find.text('5.00'), findsOneWidget);
+  });
+
   testWidgets('both tabs fit a narrow phone screen without overflow', (
     tester,
   ) async {
