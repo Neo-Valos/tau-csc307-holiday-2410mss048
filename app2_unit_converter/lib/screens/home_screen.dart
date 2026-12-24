@@ -124,7 +124,26 @@ class HomeScreen extends StatelessWidget {
             ),
           ),
         ),
-        body: const TabBarView(children: [UnitConverterTab(), CgpaTab()]),
+        body: Container(
+          decoration: BoxDecoration(
+            gradient: LinearGradient(
+              begin: Alignment.topCenter,
+              end: Alignment.bottomCenter,
+              colors: [
+                Color.alphaBlend(
+                  colors.primary.withValues(alpha: 0.055),
+                  theme.scaffoldBackgroundColor,
+                ),
+                theme.scaffoldBackgroundColor,
+              ],
+              stops: const [0.0, 0.38],
+            ),
+          ),
+          child: const SafeArea(
+            top: false,
+            child: TabBarView(children: [UnitConverterTab(), CgpaTab()]),
+          ),
+        ),
       ),
     );
   }

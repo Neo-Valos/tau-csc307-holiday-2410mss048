@@ -266,7 +266,11 @@ class _UnitConverterTabState extends State<UnitConverterTab>
                             decoration: AppTheme.fieldDecoration(
                               context,
                               label: 'Value',
-                              hint: 'e.g. 100',
+                              hint: switch (_category) {
+                                UnitCategory.temperature => 'e.g. 100',
+                                UnitCategory.length => 'e.g. 12',
+                                UnitCategory.weight => 'e.g. 5',
+                              },
                               icon: Icons.calculate_outlined,
                             ),
                           ),

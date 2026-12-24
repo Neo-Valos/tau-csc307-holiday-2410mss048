@@ -80,6 +80,7 @@ class AppTheme {
         fontWeight: FontWeight.w500,
       ),
       errorStyle: const TextStyle(fontWeight: FontWeight.w600),
+      errorMaxLines: 2,
     );
   }
 }

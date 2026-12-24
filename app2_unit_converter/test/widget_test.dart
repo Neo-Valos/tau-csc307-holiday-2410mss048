@@ -76,17 +76,23 @@ void main() {
     expect(find.text('Enter credit units'), findsOneWidget);
 
     await tester.enterText(find.byKey(const Key('creditsInput')), '-3');
+    await tester.ensureVisible(find.byKey(const Key('addCourseButton')));
+    await tester.pumpAndSettle();
     await tester.tap(find.byKey(const Key('addCourseButton')));
     await tester.pumpAndSettle();
     expect(find.text('Credit units must be greater than 0'), findsOneWidget);
 
     // A decimal like 0.5 must not be silently turned into "05" (5 units).
     await tester.enterText(find.byKey(const Key('creditsInput')), '0.5');
+    await tester.ensureVisible(find.byKey(const Key('addCourseButton')));
+    await tester.pumpAndSettle();
     await tester.tap(find.byKey(const Key('addCourseButton')));
     await tester.pumpAndSettle();
     expect(find.text('Use a whole number'), findsOneWidget);
 
     await tester.enterText(find.byKey(const Key('creditsInput')), '13');
+    await tester.ensureVisible(find.byKey(const Key('addCourseButton')));
+    await tester.pumpAndSettle();
     await tester.tap(find.byKey(const Key('addCourseButton')));
     await tester.pumpAndSettle();
     expect(find.text('Max 12 units per course'), findsOneWidget);
@@ -131,6 +137,10 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('5.00'), findsOneWidget);
 
+    // Let the "added" SnackBar disappear so it does not cover the button.
+    await tester.pump(const Duration(seconds: 3));
+    await tester.pumpAndSettle();
+
     // Second course: 3 units, grade C -> (15 + 9) / 6 = 4.00.
     await tester.enterText(
       find.byKey(const Key('courseTitleInput')),
@@ -152,5 +162,29 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('3.00'), findsOneWidget);
     expect(find.text('CSC 301'), findsNothing);
+  });
+
+  testWidgets('both tabs fit a narrow phone screen without overflow', (
+    tester,
+  ) async {
+    tester.view.physicalSize = const Size(320, 640);
+    tester.view.devicePixelRatio = 1.0;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+
+    await tester.pumpWidget(const UnitConverterApp());
+    expect(tester.takeException(), isNull);
+
+    await tester.tap(find.text('CGPA'));
+    await tester.pumpAndSettle();
+    expect(tester.takeException(), isNull);
+
+    await tester.enterText(find.byKey(const Key('creditsInput')), '-3');
+    await tester.ensureVisible(find.byKey(const Key('addCourseButton')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const Key('addCourseButton')));
+    await tester.pumpAndSettle();
+    expect(find.text('Credit units must be greater than 0'), findsOneWidget);
+    expect(tester.takeException(), isNull);
   });
 }

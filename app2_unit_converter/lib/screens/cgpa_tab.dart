@@ -219,7 +219,29 @@ class _CgpaTabState extends State<CgpaTab> with AutomaticKeepAliveClientMixin {
                           ),
                         ],
                       ),
-                      const SizedBox(height: 16),
+                      const SizedBox(height: 10),
+                      Row(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Icon(
+                            Icons.info_outline_rounded,
+                            size: 14,
+                            color: colors.onSurface.withValues(alpha: 0.48),
+                          ),
+                          const SizedBox(width: 6),
+                          Expanded(
+                            child: Text(
+                              'Grade points: A=5, B=4, C=3, D=2, E=1, F=0',
+                              style: theme.textTheme.labelSmall?.copyWith(
+                                color: colors.onSurface.withValues(alpha: 0.56),
+                                fontWeight: FontWeight.w600,
+                                height: 1.35,
+                              ),
+                            ),
+                          ),
+                        ],
+                      ),
+                      const SizedBox(height: 14),
                       FilledButton.icon(
                         key: const Key('addCourseButton'),
                         onPressed: _addCourse,
@@ -563,7 +585,7 @@ class _EmptyCourses extends StatelessWidget {
                 ),
                 const SizedBox(height: 2),
                 Text(
-                  'Add your first course above to start building your list.',
+                  'Add your first course above and your CGPA will appear.',
                   style: theme.textTheme.bodySmall?.copyWith(
                     color: colors.onSurface.withValues(alpha: 0.6),
                     height: 1.4,
