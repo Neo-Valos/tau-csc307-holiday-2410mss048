@@ -20,7 +20,8 @@ class StudentProfile {
   final String phone;
   final String githubHandle;
 
-  /// Up to two initials for the avatar circle, e.g. "Tobi Adeyemi" -> "TA".
+  /// Initials for the avatar, e.g. "Tobi Adeyemi" -> "TA" and
+  /// "Olusegun Philemon Omoyitola" -> "OPO".
   String get initials {
     final words = fullName
         .trim()
@@ -34,6 +35,6 @@ class StudentProfile {
       return onlyWord.substring(0, onlyWord.length >= 2 ? 2 : 1).toUpperCase();
     }
 
-    return '${words.first[0]}${words.last[0]}'.toUpperCase();
+    return words.take(3).map((word) => word[0]).join().toUpperCase();
   }
 }

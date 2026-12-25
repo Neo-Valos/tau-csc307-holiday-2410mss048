@@ -2,16 +2,16 @@ import '../models/student.dart';
 
 /// Edit this one object to personalise the whole profile screen.
 const StudentProfile myProfile = StudentProfile(
-  fullName: 'Your Full Name',
-  matricNumber: '22/CS/001',
+  fullName: 'Olusegun Philemon Omoyitola',
+  matricNumber: '24/10MSS048',
   department: 'Software Engineering',
   level: '300 Level',
   bio:
-      'I am a Software Engineering student who enjoys turning everyday '
-      'problems into clean, useful mobile apps. When I am not in class, '
-      'I am usually learning Flutter, helping a coursemate debug code, or '
-      'sketching ideas for my next project.',
-  email: 'you@example.com',
-  phone: '+234 800 000 0000',
-  githubHandle: 'your-github',
+      "I'm a Software Engineering student at TAU, learning Flutter and "
+      'building useful apps along the way.',
+  email: 'olusegun.philemon@st.tau.edu.ng',
+  phone: '+234 913 680 0485',
+  // GitHub usernames cannot contain underscores, so this is the real
+  // username behind the "me_valos" display name.
+  githubHandle: 'Neo-Valos',
 );
