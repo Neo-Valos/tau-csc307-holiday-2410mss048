@@ -27,7 +27,7 @@ A clean digital student ID with a warm teal/amber palette, a gradient identity c
 - Contact section using `ListTile`-based rows for **email**, **phone** and **GitHub**. Tapping a row copies the value to the clipboard and confirms with a SnackBar.
 - Light/dark mode toggle built with `ThemeData`, `ThemeMode` and `Theme.of(context).colorScheme`.
 - Responsive layout: stacked on a phone, two-column bio/contact cards on screens 700 px and wider; content is capped at 840 px and scrolls with `SingleChildScrollView`. Tested at 320 px width with no overflow.
-- Key widgets: `Scaffold`, `Column`/`Row`, `Container`/`Card`, `CircleAvatar`-style avatar (custom gradient ring), `SingleChildScrollView`, `ThemeData`.
+- Key widgets: `Scaffold`, `Column`/`Row`, `Container`/`Card`, `CircleAvatar` (with a custom gradient ring), `SingleChildScrollView`, `ThemeData`.
 
 ### Screenshots
 

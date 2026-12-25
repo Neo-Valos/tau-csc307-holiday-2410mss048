@@ -186,22 +186,25 @@ class _Avatar extends StatelessWidget {
             Container(
               width: size - 10,
               height: size - 10,
-              alignment: Alignment.center,
-              decoration: BoxDecoration(
+              // The foreground border sits on top of the CircleAvatar so the
+              // avatar keeps its thin light ring without an extra wrapper.
+              foregroundDecoration: BoxDecoration(
                 shape: BoxShape.circle,
-                color: const Color(0xFF0D3F38),
                 border: Border.all(
                   color: Colors.white.withValues(alpha: 0.28),
                   width: 2,
                 ),
               ),
-              child: Text(
-                initials,
-                style: TextStyle(
-                  color: Colors.white,
-                  fontSize: size * 0.31,
-                  fontWeight: FontWeight.w800,
-                  letterSpacing: 1.4,
+              child: CircleAvatar(
+                backgroundColor: const Color(0xFF0D3F38),
+                child: Text(
+                  initials,
+                  style: TextStyle(
+                    color: Colors.white,
+                    fontSize: size * 0.31,
+                    fontWeight: FontWeight.w800,
+                    letterSpacing: 1.4,
+                  ),
                 ),
               ),
             ),
