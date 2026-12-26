@@ -1,8 +1,10 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../models/course.dart';
+import '../theme/app_theme.dart';
 
-/// A single row in the course list. Shows the grade, units and quality points.
+/// One ruled row in the course table: flat grade block, title, units/points
+/// and an optional remove button.
 class CourseTile extends StatelessWidget {
   const CourseTile({super.key, required this.course, this.onRemove});
 
@@ -11,69 +13,93 @@ class CourseTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    final colors = theme.colorScheme;
-    final accent = _gradeColor(course.grade, colors);
+    final colors = Theme.of(context).colorScheme;
+    final (badgeColor, badgeText) = _gradePalette(course.grade);
 
-    return ListTile(
-      contentPadding: const EdgeInsets.symmetric(horizontal: 2, vertical: 3),
-      leading: Container(
-        width: 42,
-        height: 42,
-        alignment: Alignment.center,
-        decoration: BoxDecoration(
-          color: accent.withValues(alpha: 0.13),
-          borderRadius: BorderRadius.circular(13),
-        ),
-        child: Text(
-          course.grade.label,
-          style: TextStyle(
-            color: accent,
-            fontSize: 18,
-            fontWeight: FontWeight.w900,
+    return Material(
+      type: MaterialType.transparency,
+      child: ListTile(
+        contentPadding: const EdgeInsets.symmetric(horizontal: 2, vertical: 4),
+        horizontalTitleGap: 12,
+        minLeadingWidth: 0,
+        shape: const RoundedRectangleBorder(borderRadius: BorderRadius.zero),
+        leading: Container(
+          width: 42,
+          height: 42,
+          alignment: Alignment.center,
+          color: badgeColor,
+          child: Text(
+            course.grade.label,
+            style: TextStyle(
+              color: badgeText,
+              fontSize: 19,
+              fontWeight: FontWeight.w900,
+              height: 1,
+            ),
           ),
         ),
-      ),
-      title: Text(
-        course.title,
-        maxLines: 1,
-        overflow: TextOverflow.ellipsis,
-        style: const TextStyle(fontSize: 14.5, fontWeight: FontWeight.w700),
-      ),
-      subtitle: Text(
-        '${course.creditUnits} units  •  '
-        '${course.qualityPoints.toStringAsFixed(1)} quality points',
-        style: TextStyle(
-          color: colors.onSurface.withValues(alpha: 0.6),
-          fontSize: 12.5,
-          fontWeight: FontWeight.w500,
+        title: Text(
+          course.title,
+          maxLines: 1,
+          overflow: TextOverflow.ellipsis,
+          style: TextStyle(
+            color: colors.onSurface,
+            fontSize: 15,
+            fontWeight: FontWeight.w700,
+            letterSpacing: -0.1,
+          ),
         ),
-      ),
-      trailing: onRemove == null
-          ? null
-          : Tooltip(
-              message: 'Remove ${course.title}',
-              child: IconButton(
-                onPressed: onRemove,
-                visualDensity: VisualDensity.compact,
-                icon: Icon(
-                  Icons.delete_outline_rounded,
-                  color: colors.error.withValues(alpha: 0.8),
-                  size: 21,
+        subtitle: Padding(
+          padding: const EdgeInsets.only(top: 2),
+          child: Text(
+            '${course.creditUnits} units  •  '
+            '${course.qualityPoints.toStringAsFixed(1)} quality points',
+            style: TextStyle(
+              color: colors.onSurface.withValues(alpha: 0.6),
+              fontSize: 12.5,
+              fontWeight: FontWeight.w500,
+            ),
+          ),
+        ),
+        trailing: onRemove == null
+            ? null
+            : Tooltip(
+                message: 'Remove ${course.title}',
+                child: Container(
+                  width: 36,
+                  height: 36,
+                  decoration: BoxDecoration(
+                    border: Border.all(
+                      color: colors.onSurface.withValues(alpha: 0.35),
+                      width: 1.5,
+                    ),
+                  ),
+                  child: IconButton(
+                    onPressed: onRemove,
+                    padding: EdgeInsets.zero,
+                    constraints: const BoxConstraints.tightFor(
+                      width: 36,
+                      height: 36,
+                    ),
+                    icon: Icon(
+                      Icons.close_rounded,
+                      color: colors.onSurface,
+                      size: 18,
+                    ),
+                  ),
                 ),
               ),
-            ),
+      ),
     );
   }
 }
 
-Color _gradeColor(Grade grade, ColorScheme colors) {
+(Color, Color) _gradePalette(Grade grade) {
   return switch (grade) {
-    Grade.a => const Color(0xFF1E8E6E),
-    Grade.b => const Color(0xFF2B6CB0),
-    Grade.c => const Color(0xFFB7791F),
-    Grade.d => const Color(0xFFC05621),
-    Grade.e => const Color(0xFF9C4221),
-    Grade.f => colors.error,
+    Grade.a => (AppTheme.blue, AppTheme.chalk),
+    Grade.b => (AppTheme.ink, AppTheme.chalk),
+    Grade.c => (AppTheme.orange, AppTheme.ink),
+    Grade.d || Grade.e => (AppTheme.concrete, AppTheme.ink),
+    Grade.f => (AppTheme.errorRed, AppTheme.chalk),
   };
 }

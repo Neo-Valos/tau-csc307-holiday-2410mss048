@@ -1,85 +1,83 @@
 import 'package:material_ui/material_ui.dart';
 
-/// Light theme for the toolkit. Deep blue for actions, warm orange for
-/// highlights, and soft off-white cards on a pale blue-grey background.
+/// Swiss Editorial design tokens for App 2 ("Kunsthalle" palette).
 class AppTheme {
-  static const Color _indigo = Color(0xFF2B4C8C);
-  static const Color _orange = Color(0xFFE07A3F);
-  static const Color _cloud = Color(0xFFF2F5FB);
-  static const Color _ink = Color(0xFF172033);
+  static const Color chalk = Color(0xFFF2F1EC);
+  static const Color ink = Color(0xFF111111);
+  static const Color blue = Color(0xFF1F3BD8);
+  static const Color orange = Color(0xFFFF5A1F);
+  static const Color concrete = Color(0xFFD8D5CC);
+  static const Color errorRed = Color(0xFFC22B1F);
+
+  /// Inputs sit on a slightly lighter sheet so they read clearly on chalk.
+  static const Color fieldFill = Color(0xFFFAF9F5);
 
   static ThemeData get light {
     final scheme =
         ColorScheme.fromSeed(
-          seedColor: _indigo,
+          seedColor: blue,
           brightness: Brightness.light,
         ).copyWith(
-          primary: _indigo,
-          onPrimary: Colors.white,
-          secondary: _orange,
-          onSecondary: const Color(0xFF2D1608),
-          tertiary: const Color(0xFF1E8E6E),
-          surface: Colors.white,
-          onSurface: _ink,
-          outlineVariant: const Color(0xFFDCE3F0),
+          primary: blue,
+          onPrimary: chalk,
+          secondary: orange,
+          onSecondary: ink,
+          surface: chalk,
+          onSurface: ink,
+          outline: ink,
+          outlineVariant: concrete,
+          error: errorRed,
+          onError: chalk,
         );
 
     return ThemeData(
+      fontFamily: 'Archivo',
       colorScheme: scheme,
-      scaffoldBackgroundColor: _cloud,
-      dividerColor: scheme.outlineVariant,
+      scaffoldBackgroundColor: chalk,
+      dividerColor: concrete,
     );
   }
 
-  /// Shared decoration for the text fields so both tabs look consistent.
-  static InputDecoration fieldDecoration(
-    BuildContext context, {
-    required String label,
-    String? hint,
-    IconData? icon,
-  }) {
+  /// Flat, sharp-cornered field styling. Labels sit above the field in the
+  /// screens, so this only handles the box, hint and error text.
+  static InputDecoration fieldDecoration(BuildContext context, {String? hint}) {
     final colors = Theme.of(context).colorScheme;
-    final roundedBorder = OutlineInputBorder(
-      borderRadius: BorderRadius.circular(14),
-      borderSide: BorderSide(color: colors.outlineVariant),
+    final baseBorder = OutlineInputBorder(
+      borderRadius: BorderRadius.zero,
+      borderSide: BorderSide(color: colors.onSurface, width: 2),
     );
 
     return InputDecoration(
-      labelText: label,
       hintText: hint,
-      prefixIcon: icon == null ? null : Icon(icon, size: 20),
-      prefixIconColor: colors.onSurface.withValues(alpha: 0.48),
       filled: true,
-      fillColor: const Color(0xFFF7F9FD),
-      contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 15),
-      border: roundedBorder,
-      enabledBorder: roundedBorder,
-      focusedBorder: OutlineInputBorder(
-        borderRadius: BorderRadius.circular(14),
-        borderSide: BorderSide(color: colors.primary, width: 1.8),
+      fillColor: fieldFill,
+      isDense: true,
+      contentPadding: const EdgeInsets.symmetric(horizontal: 13, vertical: 14),
+      border: baseBorder,
+      enabledBorder: baseBorder,
+      focusedBorder: const OutlineInputBorder(
+        borderRadius: BorderRadius.zero,
+        borderSide: BorderSide(color: blue, width: 3),
       ),
-      errorBorder: OutlineInputBorder(
-        borderRadius: BorderRadius.circular(14),
-        borderSide: BorderSide(color: colors.error, width: 1.2),
+      errorBorder: const OutlineInputBorder(
+        borderRadius: BorderRadius.zero,
+        borderSide: BorderSide(color: errorRed, width: 2),
       ),
-      focusedErrorBorder: OutlineInputBorder(
-        borderRadius: BorderRadius.circular(14),
-        borderSide: BorderSide(color: colors.error, width: 1.8),
-      ),
-      labelStyle: TextStyle(
-        color: colors.onSurface.withValues(alpha: 0.62),
-        fontWeight: FontWeight.w600,
-        fontSize: 13.5,
-      ),
-      floatingLabelStyle: TextStyle(
-        color: colors.primary,
-        fontWeight: FontWeight.w700,
+      focusedErrorBorder: const OutlineInputBorder(
+        borderRadius: BorderRadius.zero,
+        borderSide: BorderSide(color: errorRed, width: 3),
       ),
       hintStyle: TextStyle(
         color: colors.onSurface.withValues(alpha: 0.36),
         fontWeight: FontWeight.w500,
+        fontSize: 15,
       ),
-      errorStyle: const TextStyle(fontWeight: FontWeight.w600),
+      errorStyle: const TextStyle(
+        color: errorRed,
+        fontWeight: FontWeight.w700,
+        fontSize: 12.5,
+        height: 1.25,
+      ),
       errorMaxLines: 2,
     );
   }
