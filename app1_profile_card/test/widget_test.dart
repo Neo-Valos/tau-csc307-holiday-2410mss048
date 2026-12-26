@@ -20,7 +20,7 @@ void main() {
 
     await tester.scrollUntilVisible(find.text(myProfile.bio), 200);
 
-    expect(find.text('About me'), findsOneWidget);
+    expect(find.text('Profile'), findsOneWidget);
     expect(find.text(myProfile.bio), findsOneWidget);
     expect(find.text('Contact'), findsOneWidget);
     expect(find.text(myProfile.email), findsOneWidget);

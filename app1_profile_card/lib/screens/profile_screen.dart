@@ -2,9 +2,9 @@ import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../data/student_profile.dart';
-import '../widgets/contact_tile.dart';
+import '../theme/app_theme.dart';
+import '../widgets/contact_row.dart';
 import '../widgets/id_card.dart';
-import '../widgets/section_card.dart';
 
 class ProfileScreen extends StatelessWidget {
   const ProfileScreen({
@@ -24,14 +24,24 @@ class ProfileScreen extends StatelessWidget {
     await Clipboard.setData(ClipboardData(text: value));
     if (!context.mounted) return;
 
+    final isDark = Theme.of(context).brightness == Brightness.dark;
     final messenger = ScaffoldMessenger.of(context);
     messenger.hideCurrentSnackBar();
     messenger.showSnackBar(
       SnackBar(
-        content: Text('$label copied to clipboard'),
+        content: Text(
+          '$label copied',
+          style: TextStyle(
+            color: isDark ? AppTheme.ink : AppTheme.chalk,
+            fontWeight: FontWeight.w700,
+          ),
+        ),
+        backgroundColor: isDark ? AppTheme.chalk : AppTheme.ink,
         behavior: SnackBarBehavior.floating,
         duration: const Duration(seconds: 2),
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+        elevation: 0,
+        margin: const EdgeInsets.all(16),
+        shape: const RoundedRectangleBorder(borderRadius: BorderRadius.zero),
       ),
     );
   }
@@ -41,242 +51,342 @@ class ProfileScreen extends StatelessWidget {
     final theme = Theme.of(context);
     final colors = theme.colorScheme;
     final isDark = theme.brightness == Brightness.dark;
+    final ruleColor = colors.onSurface;
+    final accent = isDark ? AppTheme.darkOrange : AppTheme.orange;
     final githubValue = '@${myProfile.githubHandle}';
 
-    final aboutCard = SectionCard(
-      title: 'About me',
-      icon: Icons.auto_stories_outlined,
-      child: Text(
-        myProfile.bio,
-        style: theme.textTheme.bodyLarge?.copyWith(
-          height: 1.65,
-          color: colors.onSurface.withValues(alpha: 0.82),
-        ),
-      ),
+    final profileSection = _ProfileSection(
+      bio: myProfile.bio,
+      ruleColor: ruleColor,
+      accent: accent,
     );
 
-    final contactCard = SectionCard(
-      title: 'Contact',
-      icon: Icons.alternate_email_rounded,
-      trailing: Text(
-        'Tap to copy',
-        style: theme.textTheme.labelSmall?.copyWith(
-          color: colors.onSurface.withValues(alpha: 0.48),
-          fontWeight: FontWeight.w600,
+    final contactSection = _ContactSection(
+      ruleColor: ruleColor,
+      secondaryRule: colors.outlineVariant,
+      trailing: 'Tap to copy',
+      children: [
+        ContactRow(
+          label: 'Email',
+          value: myProfile.email,
+          onTap: () =>
+              _copyToClipboard(context, label: 'Email', value: myProfile.email),
         ),
-      ),
-      child: Column(
-        children: [
-          ContactTile(
-            label: 'Email',
-            value: myProfile.email,
-            icon: Icons.mail_outline_rounded,
-            accent: colors.primary,
-            onTap: () => _copyToClipboard(
-              context,
-              label: 'Email',
-              value: myProfile.email,
-            ),
-          ),
-          Divider(height: 1, color: colors.outlineVariant),
-          ContactTile(
-            label: 'Phone',
+        _Hairline(color: colors.outlineVariant),
+        ContactRow(
+          label: 'Phone',
+          value: myProfile.phone,
+          onTap: () => _copyToClipboard(
+            context,
+            label: 'Phone number',
             value: myProfile.phone,
-            icon: Icons.call_outlined,
-            accent: colors.secondary,
-            onTap: () => _copyToClipboard(
-              context,
-              label: 'Phone number',
-              value: myProfile.phone,
-            ),
           ),
-          Divider(height: 1, color: colors.outlineVariant),
-          ContactTile(
-            label: 'GitHub',
+        ),
+        _Hairline(color: colors.outlineVariant),
+        ContactRow(
+          label: 'GitHub',
+          value: githubValue,
+          onTap: () => _copyToClipboard(
+            context,
+            label: 'GitHub handle',
             value: githubValue,
-            icon: Icons.code_rounded,
-            accent: isDark ? const Color(0xFF9CC4FF) : const Color(0xFF33618F),
-            onTap: () => _copyToClipboard(
-              context,
-              label: 'GitHub handle',
-              value: githubValue,
-            ),
           ),
-        ],
-      ),
+        ),
+      ],
     );
 
     return Scaffold(
-      body: Container(
-        decoration: BoxDecoration(
-          gradient: LinearGradient(
-            begin: Alignment.topCenter,
-            end: Alignment.bottomCenter,
-            colors: [
-              Color.alphaBlend(
-                colors.primary.withValues(alpha: isDark ? 0.10 : 0.055),
-                theme.scaffoldBackgroundColor,
-              ),
-              theme.scaffoldBackgroundColor,
-            ],
-            stops: const [0.0, 0.42],
-          ),
-        ),
-        child: SafeArea(
-          child: SingleChildScrollView(
-            padding: const EdgeInsets.fromLTRB(20, 18, 20, 30),
-            child: Center(
-              child: ConstrainedBox(
-                constraints: const BoxConstraints(maxWidth: 840),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: [
-                    _TopBar(
-                      isDarkMode: isDarkMode,
-                      onToggleTheme: onToggleTheme,
-                    ),
-                    const SizedBox(height: 22),
-                    const StudentIdCard(student: myProfile),
-                    const SizedBox(height: 18),
-                    LayoutBuilder(
-                      builder: (context, constraints) {
-                        // On tablets and wide phones the two cards sit side by
-                        // side; on a normal phone they stack.
-                        final isWide = constraints.maxWidth >= 700;
+      body: SafeArea(
+        child: LayoutBuilder(
+          builder: (context, viewport) {
+            final isWidePage = viewport.maxWidth >= 720;
+            final horizontal = isWidePage ? 32.0 : 20.0;
 
-                        if (isWide) {
-                          return Row(
-                            crossAxisAlignment: CrossAxisAlignment.start,
+            return SingleChildScrollView(
+              padding: EdgeInsets.fromLTRB(
+                horizontal,
+                isWidePage ? 28 : 16,
+                horizontal,
+                28,
+              ),
+              child: Center(
+                child: ConstrainedBox(
+                  constraints: const BoxConstraints(maxWidth: 960),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      _Masthead(
+                        isDarkMode: isDarkMode,
+                        onToggleTheme: onToggleTheme,
+                      ),
+                      const SizedBox(height: 14),
+                      Container(height: 2, color: ruleColor),
+                      const SizedBox(height: 18),
+                      const StudentIdCard(student: myProfile),
+                      const SizedBox(height: 28),
+                      LayoutBuilder(
+                        builder: (context, content) {
+                          // Bio and contact sit side by side once there is
+                          // enough room; otherwise they stack in reading order.
+                          final twoColumns = content.maxWidth >= 720;
+
+                          if (twoColumns) {
+                            return Row(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Expanded(flex: 5, child: profileSection),
+                                const SizedBox(width: 32),
+                                Expanded(flex: 6, child: contactSection),
+                              ],
+                            );
+                          }
+
+                          return Column(
+                            crossAxisAlignment: CrossAxisAlignment.stretch,
                             children: [
-                              Expanded(flex: 5, child: aboutCard),
-                              const SizedBox(width: 18),
-                              Expanded(flex: 6, child: contactCard),
+                              profileSection,
+                              const SizedBox(height: 26),
+                              contactSection,
                             ],
                           );
-                        }
-
-                        return Column(
-                          crossAxisAlignment: CrossAxisAlignment.stretch,
-                          children: [
-                            aboutCard,
-                            const SizedBox(height: 16),
-                            contactCard,
-                          ],
-                        );
-                      },
-                    ),
-                    const SizedBox(height: 22),
-                    Center(
-                      child: Text(
-                        'CSC 307  •  Holiday Practical',
-                        style: theme.textTheme.labelSmall?.copyWith(
-                          color: colors.onSurface.withValues(alpha: 0.42),
-                          fontWeight: FontWeight.w600,
-                          letterSpacing: 0.6,
-                        ),
+                        },
                       ),
-                    ),
-                  ],
+                      const SizedBox(height: 30),
+                      _Colophon(ruleColor: colors.outlineVariant),
+                    ],
+                  ),
                 ),
               ),
-            ),
-          ),
+            );
+          },
         ),
       ),
     );
   }
 }
 
-class _TopBar extends StatelessWidget {
-  const _TopBar({required this.isDarkMode, required this.onToggleTheme});
+class _Masthead extends StatelessWidget {
+  const _Masthead({required this.isDarkMode, required this.onToggleTheme});
 
   final bool isDarkMode;
   final ValueChanged<bool> onToggleTheme;
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    final colors = theme.colorScheme;
-    final isDark = theme.brightness == Brightness.dark;
+    final colors = Theme.of(context).colorScheme;
+    final ruleColor = colors.onSurface;
 
     return Row(
       children: [
-        Container(
-          width: 38,
-          height: 38,
-          decoration: BoxDecoration(
-            color: colors.primary,
-            borderRadius: BorderRadius.circular(12),
-          ),
-          child: Icon(Icons.school_rounded, color: colors.onPrimary, size: 21),
-        ),
-        const SizedBox(width: 11),
+        Container(width: 12, height: 12, color: AppTheme.orange),
+        const SizedBox(width: 9),
         Expanded(
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text(
-                'STUDENT PROFILE',
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-                style: TextStyle(
-                  color: colors.primary,
-                  fontSize: 10.5,
-                  fontWeight: FontWeight.w800,
-                  letterSpacing: 1.8,
-                ),
-              ),
-              Text(
-                'My digital ID',
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-                style: theme.textTheme.titleMedium?.copyWith(
-                  fontWeight: FontWeight.w800,
-                ),
-              ),
-            ],
+          child: Text(
+            'Student ID',
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style: TextStyle(
+              color: ruleColor,
+              fontSize: 16,
+              fontWeight: FontWeight.w900,
+              letterSpacing: -0.3,
+            ),
           ),
         ),
-        const SizedBox(width: 8),
+        const SizedBox(width: 10),
         Container(
-          padding: const EdgeInsets.only(left: 10, right: 4, top: 3, bottom: 3),
+          padding: const EdgeInsets.only(left: 10, right: 2),
           decoration: BoxDecoration(
-            color: colors.surface,
-            borderRadius: BorderRadius.circular(999),
-            border: Border.all(
-              color: colors.outlineVariant.withValues(
-                alpha: isDark ? 0.6 : 0.9,
-              ),
-            ),
-            boxShadow: [
-              BoxShadow(
-                color: Colors.black.withValues(alpha: isDark ? 0.2 : 0.05),
-                blurRadius: 12,
-                offset: const Offset(0, 4),
-              ),
-            ],
+            border: Border.all(color: ruleColor, width: 2),
           ),
           child: Row(
             mainAxisSize: MainAxisSize.min,
             children: [
-              Icon(
-                isDarkMode ? Icons.dark_mode_rounded : Icons.light_mode_rounded,
-                size: 18,
-                color: isDarkMode ? colors.secondary : colors.primary,
+              Text(
+                isDarkMode ? 'Dark' : 'Light',
+                style: TextStyle(
+                  color: ruleColor,
+                  fontSize: 11.5,
+                  fontWeight: FontWeight.w800,
+                ),
               ),
               const SizedBox(width: 2),
-              Tooltip(
-                message: isDarkMode
-                    ? 'Switch to light mode'
-                    : 'Switch to dark mode',
-                child: Switch(
-                  key: const Key('themeToggle'),
-                  value: isDarkMode,
-                  onChanged: onToggleTheme,
-                ),
+              Switch(
+                key: const Key('themeToggle'),
+                value: isDarkMode,
+                onChanged: onToggleTheme,
+                activeThumbColor: AppTheme.chalk,
+                activeTrackColor: AppTheme.blue,
+                inactiveThumbColor: AppTheme.ink,
+                inactiveTrackColor: AppTheme.concrete,
+                trackOutlineColor: WidgetStatePropertyAll(ruleColor),
+                materialTapTargetSize: MaterialTapTargetSize.shrinkWrap,
               ),
             ],
           ),
+        ),
+      ],
+    );
+  }
+}
+
+class _ProfileSection extends StatelessWidget {
+  const _ProfileSection({
+    required this.bio,
+    required this.ruleColor,
+    required this.accent,
+  });
+
+  final String bio;
+  final Color ruleColor;
+  final Color accent;
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = Theme.of(context).colorScheme;
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        _SectionHeading(title: 'Profile', ruleColor: ruleColor),
+        const SizedBox(height: 16),
+        Container(
+          padding: const EdgeInsets.only(left: 14),
+          decoration: BoxDecoration(
+            border: Border(left: BorderSide(color: accent, width: 4)),
+          ),
+          child: Text(
+            bio,
+            style: TextStyle(
+              color: colors.onSurface,
+              fontSize: 19,
+              fontWeight: FontWeight.w500,
+              height: 1.38,
+              letterSpacing: -0.25,
+            ),
+          ),
+        ),
+      ],
+    );
+  }
+}
+
+class _ContactSection extends StatelessWidget {
+  const _ContactSection({
+    required this.ruleColor,
+    required this.secondaryRule,
+    required this.trailing,
+    required this.children,
+  });
+
+  final Color ruleColor;
+  final Color secondaryRule;
+  final String trailing;
+  final List<Widget> children;
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = Theme.of(context).colorScheme;
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        _SectionHeading(
+          title: 'Contact',
+          ruleColor: ruleColor,
+          trailing: Text(
+            trailing,
+            style: TextStyle(
+              color: colors.onSurface.withValues(alpha: 0.5),
+              fontSize: 11.5,
+              fontWeight: FontWeight.w600,
+            ),
+          ),
+        ),
+        const SizedBox(height: 10),
+        Container(
+          decoration: BoxDecoration(
+            border: Border(
+              top: BorderSide(color: ruleColor, width: 2),
+              bottom: BorderSide(color: ruleColor, width: 2),
+            ),
+          ),
+          child: Column(children: children),
+        ),
+      ],
+    );
+  }
+}
+
+class _Hairline extends StatelessWidget {
+  const _Hairline({required this.color});
+
+  final Color color;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(height: 1, color: color);
+  }
+}
+
+class _SectionHeading extends StatelessWidget {
+  const _SectionHeading({
+    required this.title,
+    required this.ruleColor,
+    this.trailing,
+  });
+
+  final String title;
+  final Color ruleColor;
+  final Widget? trailing;
+
+  @override
+  Widget build(BuildContext context) {
+    return Row(
+      children: [
+        Text(
+          title,
+          style: TextStyle(
+            color: ruleColor,
+            fontSize: 13.5,
+            fontWeight: FontWeight.w800,
+            letterSpacing: -0.1,
+          ),
+        ),
+        const SizedBox(width: 12),
+        Expanded(child: Container(height: 2, color: ruleColor)),
+        if (trailing != null) ...[const SizedBox(width: 12), trailing!],
+      ],
+    );
+  }
+}
+
+class _Colophon extends StatelessWidget {
+  const _Colophon({required this.ruleColor});
+
+  final Color ruleColor;
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = Theme.of(context).colorScheme;
+    final textStyle = TextStyle(
+      color: colors.onSurface.withValues(alpha: 0.46),
+      fontSize: 11,
+      fontWeight: FontWeight.w700,
+      letterSpacing: 0.2,
+    );
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Container(height: 1, color: ruleColor),
+        const SizedBox(height: 10),
+        Row(
+          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+          children: [
+            Text('CSC 307', style: textStyle),
+            Text('Holiday Practical', style: textStyle),
+          ],
         ),
       ],
     );

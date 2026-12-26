@@ -1,164 +1,101 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../models/student.dart';
+import '../theme/app_theme.dart';
 
-/// The main identity card: avatar, name, matric number, department and level.
+/// The editorial "ID sheet": initials tile, level, department, a large
+/// left-aligned name and a flat blue matric band. Everything sits inside a
+/// sharp 2 px frame instead of a rounded gradient card.
 class StudentIdCard extends StatelessWidget {
   const StudentIdCard({super.key, required this.student});
 
   final StudentProfile student;
 
-  static const List<Color> _cardGradient = [
-    Color(0xFF0A443D),
-    Color(0xFF0F6B5C),
-    Color(0xFF1A8C77),
-  ];
-
   @override
   Widget build(BuildContext context) {
+    final colors = Theme.of(context).colorScheme;
+    final ruleColor = colors.onSurface;
+
     return Container(
       width: double.infinity,
       clipBehavior: Clip.antiAlias,
-      decoration: BoxDecoration(
-        gradient: const LinearGradient(
-          begin: Alignment.topLeft,
-          end: Alignment.bottomRight,
-          colors: _cardGradient,
-        ),
-        borderRadius: BorderRadius.circular(28),
-        boxShadow: [
-          BoxShadow(
-            color: const Color(0xFF0A443D).withValues(alpha: 0.22),
-            blurRadius: 28,
-            offset: const Offset(0, 14),
-          ),
-        ],
-      ),
-      child: Stack(
-        children: [
-          // Soft circles keep the card from feeling flat.
-          Positioned(
-            top: -52,
-            right: -38,
-            child: _SoftCircle(size: 170, opacity: 0.10),
-          ),
-          Positioned(
-            bottom: -64,
-            left: -36,
-            child: _SoftCircle(size: 150, opacity: 0.07),
-          ),
-          Positioned(
-            top: 26,
-            right: 24,
-            child: Container(
-              width: 46,
-              height: 46,
-              decoration: BoxDecoration(
-                shape: BoxShape.circle,
-                border: Border.all(
-                  color: Colors.white.withValues(alpha: 0.16),
-                  width: 1.5,
-                ),
-              ),
-            ),
-          ),
-          Padding(
-            padding: const EdgeInsets.fromLTRB(22, 26, 22, 24),
-            child: LayoutBuilder(
-              builder: (context, constraints) {
-                final isWide = constraints.maxWidth >= 520;
+      decoration: BoxDecoration(border: Border.all(color: ruleColor, width: 2)),
+      padding: const EdgeInsets.all(2),
+      child: LayoutBuilder(
+        builder: (context, outer) {
+          final isWide = outer.maxWidth >= 680;
 
-                if (isWide) {
-                  return Row(
-                    children: [
-                      _Avatar(initials: student.initials, size: 112),
-                      const SizedBox(width: 26),
-                      Expanded(
-                        child: _IdentityDetails(
-                          student: student,
-                          alignStart: true,
-                        ),
-                      ),
-                    ],
-                  );
-                }
+          return Padding(
+            padding: EdgeInsets.all(isWide ? 26 : 16),
+            child: Builder(
+              builder: (context) {
+                // The inner width decides how large the name can comfortably
+                // be without ever pushing a long surname past the frame.
+                final innerWidth = outer.maxWidth - (isWide ? 56 : 36);
+                final isSmall = innerWidth < 300;
+                final nameSize = isWide ? 64.0 : (isSmall ? 37.0 : 42.0);
 
                 return Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    _Avatar(initials: student.initials, size: 96),
-                    const SizedBox(height: 18),
-                    _IdentityDetails(student: student, alignStart: false),
+                    Row(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        _InitialsTile(
+                          initials: student.initials,
+                          size: isWide ? 132 : 96,
+                        ),
+                        SizedBox(width: isWide ? 24 : 14),
+                        Expanded(
+                          child: Padding(
+                            padding: EdgeInsets.only(top: isWide ? 6 : 2),
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                _LevelTag(level: student.level),
+                                SizedBox(height: isWide ? 14 : 10),
+                                Text(
+                                  student.department,
+                                  style: TextStyle(
+                                    color: colors.onSurface,
+                                    fontSize: isWide ? 20 : 15.5,
+                                    fontWeight: FontWeight.w700,
+                                    height: 1.2,
+                                    letterSpacing: -0.2,
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
+                    SizedBox(height: isWide ? 28 : 20),
+                    Text(
+                      student.fullName,
+                      style: TextStyle(
+                        color: colors.onSurface,
+                        fontSize: nameSize,
+                        fontWeight: FontWeight.w900,
+                        height: 0.98,
+                        letterSpacing: isWide ? -2.6 : -1.5,
+                      ),
+                    ),
+                    SizedBox(height: isWide ? 26 : 20),
+                    _MatricBand(matricNumber: student.matricNumber),
                   ],
                 );
               },
             ),
-          ),
-        ],
+          );
+        },
       ),
     );
   }
 }
 
-class _IdentityDetails extends StatelessWidget {
-  const _IdentityDetails({required this.student, required this.alignStart});
-
-  final StudentProfile student;
-  final bool alignStart;
-
-  @override
-  Widget build(BuildContext context) {
-    return Column(
-      crossAxisAlignment: alignStart
-          ? CrossAxisAlignment.start
-          : CrossAxisAlignment.center,
-      mainAxisSize: MainAxisSize.min,
-      children: [
-        Text(
-          'STUDENT IDENTITY',
-          textAlign: alignStart ? TextAlign.start : TextAlign.center,
-          style: TextStyle(
-            color: Colors.white.withValues(alpha: 0.72),
-            fontSize: 11,
-            fontWeight: FontWeight.w700,
-            letterSpacing: 2.1,
-          ),
-        ),
-        const SizedBox(height: 8),
-        Text(
-          student.fullName,
-          textAlign: alignStart ? TextAlign.start : TextAlign.center,
-          maxLines: 2,
-          overflow: TextOverflow.ellipsis,
-          style: const TextStyle(
-            color: Colors.white,
-            fontSize: 26,
-            fontWeight: FontWeight.w800,
-            height: 1.15,
-            letterSpacing: -0.4,
-          ),
-        ),
-        const SizedBox(height: 12),
-        _MatricPill(matricNumber: student.matricNumber),
-        const SizedBox(height: 18),
-        Wrap(
-          alignment: alignStart ? WrapAlignment.start : WrapAlignment.center,
-          spacing: 8,
-          runSpacing: 8,
-          children: [
-            _GlassChip(
-              icon: Icons.apartment_rounded,
-              label: student.department,
-            ),
-            _LevelBadge(level: student.level),
-          ],
-        ),
-      ],
-    );
-  }
-}
-
-class _Avatar extends StatelessWidget {
-  const _Avatar({required this.initials, required this.size});
+class _InitialsTile extends StatelessWidget {
+  const _InitialsTile({required this.initials, required this.size});
 
   final String initials;
   final double size;
@@ -171,41 +108,36 @@ class _Avatar extends StatelessWidget {
         width: size,
         height: size,
         child: Stack(
-          alignment: Alignment.center,
           children: [
-            Container(
-              decoration: const BoxDecoration(
-                shape: BoxShape.circle,
-                gradient: LinearGradient(
-                  begin: Alignment.topLeft,
-                  end: Alignment.bottomRight,
-                  colors: [Color(0xFFF6C56F), Color(0xFFDE9430)],
+            Positioned.fill(
+              child: Container(
+                color: AppTheme.blue,
+                alignment: Alignment.center,
+                padding: EdgeInsets.all(size * 0.08),
+                child: FittedBox(
+                  fit: BoxFit.scaleDown,
+                  child: Text(
+                    initials,
+                    maxLines: 1,
+                    style: TextStyle(
+                      color: AppTheme.chalk,
+                      fontSize: size * 0.35,
+                      fontWeight: FontWeight.w900,
+                      letterSpacing: -1.2,
+                      height: 1,
+                    ),
+                  ),
                 ),
               ),
             ),
-            Container(
-              width: size - 10,
-              height: size - 10,
-              // The foreground border sits on top of the CircleAvatar so the
-              // avatar keeps its thin light ring without an extra wrapper.
-              foregroundDecoration: BoxDecoration(
-                shape: BoxShape.circle,
-                border: Border.all(
-                  color: Colors.white.withValues(alpha: 0.28),
-                  width: 2,
-                ),
-              ),
-              child: CircleAvatar(
-                backgroundColor: const Color(0xFF0D3F38),
-                child: Text(
-                  initials,
-                  style: TextStyle(
-                    color: Colors.white,
-                    fontSize: size * 0.31,
-                    fontWeight: FontWeight.w800,
-                    letterSpacing: 1.4,
-                  ),
-                ),
+            // One small orange square gives the tile a print-registration feel.
+            Positioned(
+              right: 0,
+              bottom: 0,
+              child: Container(
+                width: size * 0.19,
+                height: size * 0.19,
+                color: AppTheme.orange,
               ),
             ),
           ],
@@ -215,130 +147,67 @@ class _Avatar extends StatelessWidget {
   }
 }
 
-class _MatricPill extends StatelessWidget {
-  const _MatricPill({required this.matricNumber});
-
-  final String matricNumber;
-
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 7),
-      decoration: BoxDecoration(
-        color: Colors.white.withValues(alpha: 0.12),
-        borderRadius: BorderRadius.circular(10),
-        border: Border.all(color: Colors.white.withValues(alpha: 0.16)),
-      ),
-      child: Row(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          Icon(
-            Icons.badge_outlined,
-            size: 15,
-            color: Colors.white.withValues(alpha: 0.85),
-          ),
-          const SizedBox(width: 6),
-          Flexible(
-            child: Text(
-              matricNumber,
-              overflow: TextOverflow.ellipsis,
-              style: const TextStyle(
-                color: Colors.white,
-                fontSize: 13.5,
-                fontWeight: FontWeight.w600,
-                letterSpacing: 0.8,
-              ),
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-}
-
-class _GlassChip extends StatelessWidget {
-  const _GlassChip({required this.icon, required this.label});
-
-  final IconData icon;
-  final String label;
-
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
-      decoration: BoxDecoration(
-        color: Colors.white.withValues(alpha: 0.12),
-        borderRadius: BorderRadius.circular(12),
-        border: Border.all(color: Colors.white.withValues(alpha: 0.14)),
-      ),
-      child: Row(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          Icon(icon, size: 16, color: Colors.white.withValues(alpha: 0.9)),
-          const SizedBox(width: 7),
-          Flexible(
-            child: Text(
-              label,
-              overflow: TextOverflow.ellipsis,
-              style: const TextStyle(
-                color: Colors.white,
-                fontSize: 13,
-                fontWeight: FontWeight.w600,
-              ),
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-}
-
-class _LevelBadge extends StatelessWidget {
-  const _LevelBadge({required this.level});
+class _LevelTag extends StatelessWidget {
+  const _LevelTag({required this.level});
 
   final String level;
 
   @override
   Widget build(BuildContext context) {
     return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
-      decoration: BoxDecoration(
-        color: const Color(0xFFF2B552),
-        borderRadius: BorderRadius.circular(12),
-      ),
-      child: Row(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          const Icon(Icons.school_rounded, size: 16, color: Color(0xFF2E220D)),
-          const SizedBox(width: 7),
-          Text(
-            level,
-            style: const TextStyle(
-              color: Color(0xFF2E220D),
-              fontSize: 13,
-              fontWeight: FontWeight.w800,
-            ),
-          ),
-        ],
+      color: AppTheme.orange,
+      padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 5),
+      child: Text(
+        level,
+        style: const TextStyle(
+          color: AppTheme.ink,
+          fontSize: 12,
+          fontWeight: FontWeight.w800,
+          height: 1.05,
+        ),
       ),
     );
   }
 }
 
-class _SoftCircle extends StatelessWidget {
-  const _SoftCircle({required this.size, required this.opacity});
+class _MatricBand extends StatelessWidget {
+  const _MatricBand({required this.matricNumber});
 
-  final double size;
-  final double opacity;
+  final String matricNumber;
 
   @override
   Widget build(BuildContext context) {
     return Container(
-      width: size,
-      height: size,
-      decoration: BoxDecoration(
-        shape: BoxShape.circle,
-        color: Colors.white.withValues(alpha: opacity),
+      width: double.infinity,
+      color: AppTheme.blue,
+      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 11),
+      child: Row(
+        children: [
+          Text(
+            'Matric no.',
+            style: TextStyle(
+              color: AppTheme.chalk.withValues(alpha: 0.82),
+              fontSize: 12,
+              fontWeight: FontWeight.w700,
+            ),
+          ),
+          const SizedBox(width: 10),
+          Expanded(
+            child: Text(
+              matricNumber,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              textAlign: TextAlign.right,
+              style: const TextStyle(
+                color: AppTheme.chalk,
+                fontSize: 14.5,
+                fontWeight: FontWeight.w800,
+                letterSpacing: 0.5,
+                fontFeatures: [FontFeature.tabularFigures()],
+              ),
+            ),
+          ),
+        ],
       ),
     );
   }

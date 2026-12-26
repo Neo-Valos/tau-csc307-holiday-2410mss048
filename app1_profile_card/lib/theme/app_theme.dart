@@ -1,53 +1,74 @@
 import 'package:material_ui/material_ui.dart';
 
-/// Colours and base styling for the profile app.
+/// Swiss Editorial design tokens for App 1 ("Kunsthalle" palette).
+///
+/// The fixed print colours (blue, orange, chalk, ink) are used for flat
+/// colour blocks in both themes, while [light] and [dark] expose the right
+/// text/rule colours through [ThemeData.colorScheme].
 class AppTheme {
-  static const Color _teal = Color(0xFF0B5D52);
-  static const Color _amber = Color(0xFFD08A2E);
-  static const Color _paper = Color(0xFFF4F1E9);
-  static const Color _ink = Color(0xFF182321);
+  static const Color chalk = Color(0xFFF2F1EC);
+  static const Color ink = Color(0xFF111111);
+  static const Color blue = Color(0xFF1F3BD8);
+  static const Color orange = Color(0xFFFF5A1F);
+  static const Color concrete = Color(0xFFD8D5CC);
+  static const Color errorRed = Color(0xFFC22B1F);
+
+  static const Color darkBackground = Color(0xFF0F1012);
+  static const Color darkSurface = Color(0xFF18191B);
+  static const Color darkRule = Color(0xFF2E2F33);
+  static const Color darkBlue = Color(0xFF7C8CFF);
+  static const Color darkOrange = Color(0xFFFF7A45);
+  static const Color darkError = Color(0xFFFF8A7A);
 
   static ThemeData get light {
     final scheme =
         ColorScheme.fromSeed(
-          seedColor: _teal,
+          seedColor: blue,
           brightness: Brightness.light,
         ).copyWith(
-          primary: _teal,
-          onPrimary: Colors.white,
-          secondary: _amber,
-          onSecondary: const Color(0xFF2B1D07),
-          surface: const Color(0xFFFFFDF8),
-          onSurface: _ink,
-          outlineVariant: const Color(0xFFDDD6C8),
+          primary: blue,
+          onPrimary: chalk,
+          secondary: orange,
+          onSecondary: ink,
+          surface: chalk,
+          onSurface: ink,
+          outline: ink,
+          outlineVariant: concrete,
+          error: errorRed,
+          onError: chalk,
         );
 
     return ThemeData(
+      fontFamily: 'Archivo',
       colorScheme: scheme,
-      scaffoldBackgroundColor: _paper,
-      dividerColor: scheme.outlineVariant,
+      scaffoldBackgroundColor: chalk,
+      dividerColor: concrete,
     );
   }
 
   static ThemeData get dark {
     final scheme =
         ColorScheme.fromSeed(
-          seedColor: _teal,
+          seedColor: blue,
           brightness: Brightness.dark,
         ).copyWith(
-          primary: const Color(0xFF74D9C3),
-          onPrimary: const Color(0xFF032B25),
-          secondary: const Color(0xFFF0B45A),
-          onSecondary: const Color(0xFF2A1B04),
-          surface: const Color(0xFF15221F),
-          onSurface: const Color(0xFFE8F1ED),
-          outlineVariant: const Color(0xFF2E423C),
+          primary: darkBlue,
+          onPrimary: darkBackground,
+          secondary: darkOrange,
+          onSecondary: ink,
+          surface: darkSurface,
+          onSurface: chalk,
+          outline: chalk,
+          outlineVariant: darkRule,
+          error: darkError,
+          onError: darkBackground,
         );
 
     return ThemeData(
+      fontFamily: 'Archivo',
       colorScheme: scheme,
-      scaffoldBackgroundColor: const Color(0xFF0B1412),
-      dividerColor: scheme.outlineVariant,
+      scaffoldBackgroundColor: darkBackground,
+      dividerColor: darkRule,
     );
   }
 }
