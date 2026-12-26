@@ -3,6 +3,15 @@ import 'package:material_ui/material_ui.dart';
 
 import 'package:app2_unit_converter/main.dart';
 
+/// Scrolls the CGPA form to its submit button, taps it and settles.
+Future<void> _submitCourse(WidgetTester tester) async {
+  final button = find.byKey(const Key('addCourseButton'));
+  await tester.ensureVisible(button);
+  await tester.pumpAndSettle();
+  await tester.tap(button);
+  await tester.pumpAndSettle();
+}
+
 void main() {
   testWidgets('temperature converter updates the result', (tester) async {
     await tester.pumpWidget(const UnitConverterApp());
@@ -57,8 +66,7 @@ void main() {
       'CSC 307',
     );
     await tester.enterText(find.byKey(const Key('creditsInput')), '3');
-    await tester.tap(find.byKey(const Key('addCourseButton')));
-    await tester.pumpAndSettle();
+    await _submitCourse(tester);
 
     expect(find.text('CSC 307'), findsOneWidget);
     expect(find.text('3 units  •  15.0 quality points'), findsOneWidget);
@@ -74,30 +82,20 @@ void main() {
     await tester.tap(find.text('CGPA'));
     await tester.pumpAndSettle();
 
-    await tester.tap(find.byKey(const Key('addCourseButton')));
-    await tester.pumpAndSettle();
+    await _submitCourse(tester);
     expect(find.text('Enter credit units'), findsOneWidget);
 
     await tester.enterText(find.byKey(const Key('creditsInput')), '-3');
-    await tester.ensureVisible(find.byKey(const Key('addCourseButton')));
-    await tester.pumpAndSettle();
-    await tester.tap(find.byKey(const Key('addCourseButton')));
-    await tester.pumpAndSettle();
+    await _submitCourse(tester);
     expect(find.text('Credit units must be greater than 0'), findsOneWidget);
 
     // A decimal like 0.5 must not be silently turned into "05" (5 units).
     await tester.enterText(find.byKey(const Key('creditsInput')), '0.5');
-    await tester.ensureVisible(find.byKey(const Key('addCourseButton')));
-    await tester.pumpAndSettle();
-    await tester.tap(find.byKey(const Key('addCourseButton')));
-    await tester.pumpAndSettle();
+    await _submitCourse(tester);
     expect(find.text('Use a whole number'), findsOneWidget);
 
     await tester.enterText(find.byKey(const Key('creditsInput')), '13');
-    await tester.ensureVisible(find.byKey(const Key('addCourseButton')));
-    await tester.pumpAndSettle();
-    await tester.tap(find.byKey(const Key('addCourseButton')));
-    await tester.pumpAndSettle();
+    await _submitCourse(tester);
     expect(find.text('Max 12 units per course'), findsOneWidget);
     expect(find.text('0 added'), findsOneWidget);
   });
@@ -136,8 +134,7 @@ void main() {
       'CSC 301',
     );
     await tester.enterText(find.byKey(const Key('creditsInput')), '3');
-    await tester.tap(find.byKey(const Key('addCourseButton')));
-    await tester.pumpAndSettle();
+    await _submitCourse(tester);
     expect(find.text('5.00'), findsOneWidget);
 
     // Let the "added" SnackBar disappear so it does not cover the button.
@@ -154,8 +151,7 @@ void main() {
     await tester.pumpAndSettle();
     await tester.tap(find.text('C  ·  3.0').last);
     await tester.pumpAndSettle();
-    await tester.tap(find.byKey(const Key('addCourseButton')));
-    await tester.pumpAndSettle();
+    await _submitCourse(tester);
     expect(find.text('4.00'), findsOneWidget);
 
     // Removing the A course leaves 3 units at C -> 3.00.
@@ -178,8 +174,7 @@ void main() {
       'CSC 307',
     );
     await tester.enterText(find.byKey(const Key('creditsInput')), '3');
-    await tester.tap(find.byKey(const Key('addCourseButton')));
-    await tester.pumpAndSettle();
+    await _submitCourse(tester);
     expect(find.text('CSC 307'), findsOneWidget);
 
     await tester.tap(find.text('Converter'));
@@ -208,10 +203,7 @@ void main() {
     expect(tester.takeException(), isNull);
 
     await tester.enterText(find.byKey(const Key('creditsInput')), '-3');
-    await tester.ensureVisible(find.byKey(const Key('addCourseButton')));
-    await tester.pumpAndSettle();
-    await tester.tap(find.byKey(const Key('addCourseButton')));
-    await tester.pumpAndSettle();
+    await _submitCourse(tester);
     expect(find.text('Credit units must be greater than 0'), findsOneWidget);
     expect(tester.takeException(), isNull);
   });
